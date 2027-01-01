@@ -15,11 +15,20 @@
     WSEESPView *_espView;
     UITextView *_log;
     UIButton *_autoButton;
+    UIButton *_btnSkel;
+    UIButton *_btnName;
+    UIButton *_btnDist;
+    UIButton *_btnRadar;
+    UIButton *_btnHP;
     NSTimer *_timer;
     BOOL _auto;
     WSEProcRef _target;
     BOOL _hasTarget;
     BOOL _busy;
+}
+
+static NSString *WSEToggleTitle(NSString *label, BOOL on) {
+    return [NSString stringWithFormat:@"%@:%@", label, on ? @"ON" : @"OFF"];
 }
 
 - (void)dealloc
@@ -61,7 +70,15 @@
         [self button:@"刷新" action:@selector(onRefresh)],
         [self button:@"演示" action:@selector(onDemo)],
     ]];
-    UIStackView *rows = [[UIStackView alloc] initWithArrangedSubviews:@[ row1, row2 ]];
+
+    _btnSkel  = [self button:WSEToggleTitle(@"SKEL", _espView.showSkeleton) action:@selector(onToggleSkel)];
+    _btnName  = [self button:WSEToggleTitle(@"NAME", _espView.showNames)    action:@selector(onToggleName)];
+    _btnDist  = [self button:WSEToggleTitle(@"DIST", _espView.showDistance) action:@selector(onToggleDist)];
+    _btnRadar = [self button:WSEToggleTitle(@"RADR", _espView.showRadar)    action:@selector(onToggleRadar)];
+    _btnHP    = [self button:WSEToggleTitle(@"HP",   _espView.showHealth)   action:@selector(onToggleHP)];
+    UIStackView *row3 = [self rowWithButtons:@[ _btnSkel, _btnName, _btnDist, _btnRadar, _btnHP ]];
+
+    UIStackView *rows = [[UIStackView alloc] initWithArrangedSubviews:@[ row1, row2, row3 ]];
     rows.axis = UILayoutConstraintAxisVertical;
     rows.spacing = 6;
     rows.translatesAutoresizingMaskIntoConstraints = NO;
@@ -271,6 +288,41 @@
     const WSEEntity *e = WSEESPEntities(&n);
     WSECamera cam = WSEESPLastCamera();
     [_espView refreshWithEntities:e count:n camera:cam hasCamera:WSEESPHasCamera()];
+}
+
+- (void)onToggleSkel
+{
+    _espView.showSkeleton = !_espView.showSkeleton;
+    [_btnSkel setTitle:WSEToggleTitle(@"SKEL", _espView.showSkeleton) forState:UIControlStateNormal];
+    [self refreshView];
+}
+
+- (void)onToggleName
+{
+    _espView.showNames = !_espView.showNames;
+    [_btnName setTitle:WSEToggleTitle(@"NAME", _espView.showNames) forState:UIControlStateNormal];
+    [self refreshView];
+}
+
+- (void)onToggleDist
+{
+    _espView.showDistance = !_espView.showDistance;
+    [_btnDist setTitle:WSEToggleTitle(@"DIST", _espView.showDistance) forState:UIControlStateNormal];
+    [self refreshView];
+}
+
+- (void)onToggleRadar
+{
+    _espView.showRadar = !_espView.showRadar;
+    [_btnRadar setTitle:WSEToggleTitle(@"RADR", _espView.showRadar) forState:UIControlStateNormal];
+    [self refreshView];
+}
+
+- (void)onToggleHP
+{
+    _espView.showHealth = !_espView.showHealth;
+    [_btnHP setTitle:WSEToggleTitle(@"HP", _espView.showHealth) forState:UIControlStateNormal];
+    [self refreshView];
 }
 
 - (void)onAuto

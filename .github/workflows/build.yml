@@ -1,0 +1,60 @@
+name: washou-esp-build
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Terminus b5756377 + 24B156 profile
+        run: |
+          set -e
+          curl -fsSL -o terminus.tar.gz https://github.com/Revealer-team/Terminus/archive/b5756377e387df3cd8c91cf848fa032ff838de3f.tar.gz
+          mkdir -p t && tar -xzf terminus.tar.gz -C t --strip-components=1
+          curl -fsSL -o pr8.patch https://github.com/Revealer-team/Terminus/pull/8.patch
+          ( cd t && git apply --whitespace=nowarn ../pr8.patch )
+          cp src/*.h src/*.m t/src/
+          grep -q 'iphone18,2-24B156' t/sources/krw/target_profile.m
+          echo "patched ok"; ls t/src
+
+      - name: Build (xcodebuild, unsigned)
+        run: |
+          set -o pipefail
+          ( cd t && xcodebuild -project Terminus.xcodeproj -target Terminus -configuration Release \
+              -sdk iphoneos ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+              build ) 2>&1 | tee build.log | tail -100
+
+      - name: Commit build log
+        if: always()
+        run: |
+          cp build.log build-log.txt 2>/dev/null || echo "no build.log" > build-log.txt
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add build-log.txt && git commit -m "ci: build log" || true
+          git push || true
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          APP=$(find t -name 'Terminus.app' -type d | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/Terminus.app
+          cd out && zip -qry ../WashouESP-unsigned.ipa Payload
+          ls -la ../WashouESP-unsigned.ipa
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1-${{ github.run_number }}"
+          gh release create "$TAG" WashouESP-unsigned.ipa \
+            --title "瓦手骨骼 $TAG" \
+            --notes "Terminus KWR · 瓦手(CodeV) ESP 未签名 IPA，用全能签自签安装" || true

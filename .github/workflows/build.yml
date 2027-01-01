@@ -42,16 +42,22 @@ jobs:
 
       - name: Build (xcodebuild, unsigned)
         run: |
-          set -o pipefail
-          ( echo "== App list =="; ls -d /Applications/Xcode*.app; \
-            BEST=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | head -1); \
-            echo "Xcode27 pick: $BEST"; \
-            if [ -n "$BEST" ]; then sudo xcode-select -s "$BEST/Contents/Developer"; fi; \
-            xcodebuild -version; \
-            cd t && xcodebuild -project Terminus.xcodeproj -target Terminus -configuration Release \
-              -sdk iphoneos ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
-              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-              build ) 2>&1 | tee build.log | tail -100
+          set -eo pipefail
+          echo "== Available Xcodes =="
+          ls -d /Applications/Xcode*.app 2>&1 | tee -a build.log
+          # Prefer latest Xcode 26.x (27 not yet on macos-15 runners)
+          BEST=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$BEST" ]; then BEST="/Applications/Xcode.app"; fi
+          echo "Selected: $BEST" | tee -a build.log
+          sudo xcode-select -s "$BEST/Contents/Developer" 2>&1 | tee -a build.log
+          xcodebuild -version 2>&1 | tee -a build.log
+          echo "== Terminus project layout ==" | tee -a build.log
+          ls -la t/*.xcodeproj 2>&1 | tee -a build.log
+          echo "== Running xcodebuild ==" | tee -a build.log
+          cd t && xcodebuild -project Terminus.xcodeproj -target Terminus -configuration Release \
+            -sdk iphoneos ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee -a ../build.log | tail -200
 
       - name: Commit logs
         if: always()

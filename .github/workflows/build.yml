@@ -21,7 +21,23 @@ jobs:
           curl -fsSL -o pr8.patch https://github.com/Revealer-team/Terminus/pull/8.patch
           ( cd t && patch -p1 --batch --forward < ../pr8.patch || true )
           cp src/*.h src/*.m t/src/
-          grep -n 'iphone18,1-24B156\|iphone18,2-24B156' t/sources/krw/target_profile.m | head -3
+          # Clone iphone18,2 profile into iphone18,1 (same A19 Pro kernelcache on 24B156)
+          python3 - <<'PYEOF'
+          import re
+          path = 't/sources/krw/target_profile.m'
+          with open(path) as f: txt = f.read()
+          m = re.search(r'(\{[^{}]*?\.identifier = "iphone18,2-24B156"[^{}]*?\},)', txt, re.DOTALL)
+          if not m: raise SystemExit('iphone18,2 block not found')
+          blk = m.group(1)
+          new = blk.replace('iphone18,2-24B156','iphone18,1-24B156').replace('iPhone18,2','iPhone18,1')
+          txt = txt.replace(blk, blk + '\n    ' + new, 1)
+          with open(path,'w') as f: f.write(txt)
+          print('Cloned iphone18,2 -> iphone18,1')
+          PYEOF
+          # Also duplicate the JSON profile (if referenced)
+          cp t/device_profiles/iphone18,2-24b156.json t/device_profiles/iphone18,1-24b156.json 2>/dev/null || true
+          sed -i '' 's/iPhone18,2/iPhone18,1/g; s/iphone18,2-24b156/iphone18,1-24b156/g' t/device_profiles/iphone18,1-24b156.json 2>/dev/null || true
+          grep -n 'iphone18,1-24B156\|iphone18,2-24B156' t/sources/krw/target_profile.m | head -6
           grep -q 'iphone18,1-24B156' t/sources/krw/target_profile.m
 
       - name: Build (xcodebuild, unsigned)

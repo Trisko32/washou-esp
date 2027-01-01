@@ -15,11 +15,58 @@ patching file 'tests/audit_static.py'
 patching file 'docs/IPHONE18_2_24B156.md'
 patching file readme.md
 + cp src/wse_config.h src/wse_draw.h src/wse_esp.h src/wse_kernel.h src/wse_offsets.h src/wse_ui.h src/main.m src/wse_draw.m src/wse_esp.m src/wse_kernel.m src/wse_ui.m t/src/
++ python3 -
+Cloned iphone18,2 -> iphone18,1
++ cp t/device_profiles/iphone18,2-24b156.json t/device_profiles/iphone18,1-24b156.json
++ sed -i '' 's/iPhone18,2/iPhone18,1/g; s/iphone18,2-24b156/iphone18,1-24b156/g' t/device_profiles/iphone18,1-24b156.json
++ head -6
 + grep -n 'iphone18,1-24B156\|iphone18,2-24B156' t/sources/krw/target_profile.m
-+ head -3
 493:        .identifier = "iphone18,2-24B156",
+551:        .identifier = "iphone18,1-24B156",
 + grep -q iphone18,1-24B156 t/sources/krw/target_profile.m
 
 === build.log (head) ===
+== App list ==
+/Applications/Xcode_16.0.0.app
+/Applications/Xcode_16.0.app
+/Applications/Xcode_16.1.0.app
+/Applications/Xcode_16.1.app
+/Applications/Xcode_16.2.0.app
+/Applications/Xcode_16.2.app
+/Applications/Xcode_16.3.0.app
+/Applications/Xcode_16.3.app
+/Applications/Xcode_16.4.0.app
+/Applications/Xcode_16.4.app
+/Applications/Xcode_16.app
+/Applications/Xcode_26.0.1.app
+/Applications/Xcode_26.0.app
+/Applications/Xcode_26.1.1.app
+/Applications/Xcode_26.1.app
+/Applications/Xcode_26.2.0.app
+/Applications/Xcode_26.2.app
+/Applications/Xcode_26.3.0.app
+/Applications/Xcode_26.3.app
+/Applications/Xcode.app
 
 === build.log (tail) ===
+== App list ==
+/Applications/Xcode_16.0.0.app
+/Applications/Xcode_16.0.app
+/Applications/Xcode_16.1.0.app
+/Applications/Xcode_16.1.app
+/Applications/Xcode_16.2.0.app
+/Applications/Xcode_16.2.app
+/Applications/Xcode_16.3.0.app
+/Applications/Xcode_16.3.app
+/Applications/Xcode_16.4.0.app
+/Applications/Xcode_16.4.app
+/Applications/Xcode_16.app
+/Applications/Xcode_26.0.1.app
+/Applications/Xcode_26.0.app
+/Applications/Xcode_26.1.1.app
+/Applications/Xcode_26.1.app
+/Applications/Xcode_26.2.0.app
+/Applications/Xcode_26.2.app
+/Applications/Xcode_26.3.0.app
+/Applications/Xcode_26.3.app
+/Applications/Xcode.app

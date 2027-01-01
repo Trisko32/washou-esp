@@ -12,16 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Terminus b5756377 + 24B156 profile
+      - name: Fetch Terminus + 24B156 profile
         run: |
-          set -e
+          exec > >(tee fetch.log) 2>&1
+          set -x
           curl -fsSL -o terminus.tar.gz https://github.com/Revealer-team/Terminus/archive/b5756377e387df3cd8c91cf848fa032ff838de3f.tar.gz
           mkdir -p t && tar -xzf terminus.tar.gz -C t --strip-components=1
           curl -fsSL -o pr8.patch https://github.com/Revealer-team/Terminus/pull/8.patch
-          ( cd t && git apply --whitespace=nowarn ../pr8.patch )
+          ( cd t && patch -p1 --batch --forward < ../pr8.patch || true )
           cp src/*.h src/*.m t/src/
+          grep -n 'iphone18,2-24B156' t/sources/krw/target_profile.m | head -3
           grep -q 'iphone18,2-24B156' t/sources/krw/target_profile.m
-          echo "patched ok"; ls t/src
 
       - name: Build (xcodebuild, unsigned)
         run: |
@@ -31,10 +32,10 @@ jobs:
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
               build ) 2>&1 | tee build.log | tail -100
 
-      - name: Commit build log
+      - name: Commit logs
         if: always()
         run: |
-          cp build.log build-log.txt 2>/dev/null || echo "no build.log" > build-log.txt
+          { echo "=== fetch.log ==="; cat fetch.log 2>/dev/null; echo; echo "=== build.log (tail) ==="; tail -300 build.log 2>/dev/null; } > build-log.txt || true
           git config user.name ci; git config user.email ci@users.noreply.github.com
           git add build-log.txt && git commit -m "ci: build log" || true
           git push || true

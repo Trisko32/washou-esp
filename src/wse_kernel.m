@@ -157,7 +157,7 @@ BOOL WSEKTranslateUserVA(const WSEProcRef *proc, uint64_t va, uint64_t *kaddrOut
     uint64_t minVA = WSEKRead64(pmap + WSE_K_PMAP_MIN);
     uint64_t maxVA = WSEKRead64(pmap + WSE_K_PMAP_MAX);
     if (!tte || !ttep || (tte >> 48) != 0xffff || (tte & 0x3f)) return NO;
-    if (!tttep || (tttep & 0x3f)) return NO;
+    if (!ttep || (ttep & 0x3f)) return NO;
     if (minVA && va < minVA) return NO;
     if (maxVA && va >= maxVA) return NO;
 

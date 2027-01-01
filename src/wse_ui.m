@@ -162,7 +162,7 @@
             info.kernelBase, info.kernelSlide, info.capabilities];
         return YES;
     }
-    [self log:@"krw_init 未成功 status=%d err=%@", status, krw_lastError()];
+    [self log:@"krw_init 未成功 status=%d err=%@", status, krw_last_error()];
     return NO;
 }
 

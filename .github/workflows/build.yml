@@ -21,8 +21,8 @@ jobs:
           curl -fsSL -o pr8.patch https://github.com/Revealer-team/Terminus/pull/8.patch
           ( cd t && patch -p1 --batch --forward < ../pr8.patch || true )
           cp src/*.h src/*.m t/src/
-          grep -n 'iphone18,2-24B156' t/sources/krw/target_profile.m | head -3
-          grep -q 'iphone18,2-24B156' t/sources/krw/target_profile.m
+          grep -n 'iphone18,1-24B156\|iphone18,2-24B156' t/sources/krw/target_profile.m | head -3
+          grep -q 'iphone18,1-24B156' t/sources/krw/target_profile.m
 
       - name: Build (xcodebuild, unsigned)
         run: |

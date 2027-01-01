@@ -27,7 +27,12 @@ jobs:
       - name: Build (xcodebuild, unsigned)
         run: |
           set -o pipefail
-          ( cd t && xcodebuild -version && xcodebuild -project Terminus.xcodeproj -target Terminus -configuration Release \
+          ( echo "== App list =="; ls -d /Applications/Xcode*.app; \
+            BEST=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | head -1); \
+            echo "Xcode27 pick: $BEST"; \
+            if [ -n "$BEST" ]; then sudo xcode-select -s "$BEST/Contents/Developer"; fi; \
+            xcodebuild -version; \
+            cd t && xcodebuild -project Terminus.xcodeproj -target Terminus -configuration Release \
               -sdk iphoneos ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
               build ) 2>&1 | tee build.log | tail -100
@@ -35,7 +40,7 @@ jobs:
       - name: Commit logs
         if: always()
         run: |
-          { echo "=== fetch.log ==="; cat fetch.log 2>/dev/null; echo; echo "=== build.log (tail) ==="; tail -300 build.log 2>/dev/null; } > build-log.txt || true
+          { echo "=== fetch.log ==="; cat fetch.log 2>/dev/null; echo; echo "=== build.log (head) ==="; head -40 build.log 2>/dev/null; echo; echo "=== build.log (tail) ==="; tail -200 build.log 2>/dev/null; } > build-log.txt || true
           git config user.name ci; git config user.email ci@users.noreply.github.com
           git add build-log.txt && git commit -m "ci: build log" || true
           git push || true
